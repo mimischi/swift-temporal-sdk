@@ -148,7 +148,7 @@ struct WorkflowInstance: Sendable {
             return
         }
 
-        try await withThrowingTaskGroup(of: Void.self) { group in
+        try await withThrowingDiscardingTaskGroup { group in
             // 2.
             await self.applyJobs(
                 jobs: activation.jobs,
@@ -275,7 +275,7 @@ struct WorkflowInstance: Sendable {
     private func startWorkflow<Workflow: WorkflowDefinition>(
         executionState: WorkflowExecutionState<Workflow>,
         input: WorkflowTaskExecutorIsolatedBox<Workflow.Input>,
-        group: inout ThrowingTaskGroup<Void, any Error>
+        group: inout ThrowingDiscardingTaskGroup<any Error>
     ) {
         let logger = Logger.current
         group.addTask(executorPreference: self.executor) {
@@ -329,7 +329,7 @@ struct WorkflowInstance: Sendable {
     private func applyJobs<Workflow: WorkflowDefinition>(
         jobs: [Coresdk.WorkflowActivation.WorkflowActivationJob],
         executionState: WorkflowExecutionState<Workflow>,
-        group: inout ThrowingTaskGroup<Void, any Error>
+        group: inout ThrowingDiscardingTaskGroup<any Error>
     ) async {
         for job in jobs {
             switch job.variant {
@@ -486,7 +486,7 @@ struct WorkflowInstance: Sendable {
     private func signalWorkflow<Workflow: WorkflowDefinition>(
         _ signalWorkflow: Coresdk.WorkflowActivation.SignalWorkflow,
         executionState: WorkflowExecutionState<Workflow>,
-        group: inout ThrowingTaskGroup<Void, any Error>
+        group: inout ThrowingDiscardingTaskGroup<any Error>
     ) {
         group.addTask(executorPreference: self.executor) {
             await withLogger(mergingMetadata: [
@@ -575,7 +575,7 @@ struct WorkflowInstance: Sendable {
     private func queryWorkflow<Workflow: WorkflowDefinition>(
         _ queryWorkflow: Coresdk.WorkflowActivation.QueryWorkflow,
         executionState: WorkflowExecutionState<Workflow>,
-        group: inout ThrowingTaskGroup<Void, any Error>
+        group: inout ThrowingDiscardingTaskGroup<any Error>
     ) {
         group.addTask(executorPreference: self.executor) {
             await withLogger(mergingMetadata: [
@@ -756,7 +756,7 @@ struct WorkflowInstance: Sendable {
     private func updateWorkflow<Workflow: WorkflowDefinition>(
         _ updateWorkflow: Coresdk.WorkflowActivation.DoUpdate,
         executionState: WorkflowExecutionState<Workflow>,
-        group: inout ThrowingTaskGroup<Void, any Error>
+        group: inout ThrowingDiscardingTaskGroup<any Error>
     ) {
         group.addTask(executorPreference: self.executor) {
             await withLogger(mergingMetadata: [
